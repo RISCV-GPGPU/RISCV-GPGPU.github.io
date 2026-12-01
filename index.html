@@ -1916,7 +1916,7 @@ function frame(now) {
   cubeMix = lerp(cubeMix, program === "cube" ? 1 : 0, mixRate);
   nbMix = lerp(nbMix, program === "nbody" ? 1 : 0, mixRate);
   {
-    const swc = clamp01((now - swC) / 2200), asmC = Math.min(smooth(2.78, 3.02, P), smooth(0.85, 1.0, swc));
+    const swc = clamp01((now - swC) / 2200), asmC = Math.min(smooth(2.72, 2.96, P), smooth(0.85, 1.0, swc));
     cubeMesh.rotation.set(time * 0.35, time * 0.58, 0, "XYZ"); cubeMesh.updateMatrix();
     cubeMats.forEach((m) => { m.opacity = cubeMix * asmC; m.depthWrite = m.opacity > 0.95; });
     cubeMesh.visible = cubeMats[0].opacity > 0.005;
@@ -1928,8 +1928,8 @@ function frame(now) {
   if (llmOn && !llmWasOn && now - swL > 2400) samplePixels();   // arriving by scroll: start from the first frame
   llmWasOn = llmOn;
   const swl = clamp01((now - swL) / 2200), swn = clamp01((now - swN) / 1800);
-  const assembled = Math.min(smooth(2.78, 3.02, P), smooth(0.85, 1.0, swl));
-  if (assembled < 1) llmStart = now;                                // the replay starts once the screen is whole
+  const assembled = Math.min(smooth(2.72, 2.96, P), smooth(0.85, 1.0, swl));
+  if (assembled < 0.999) llmStart = now;                             // the replay starts once the screen is whole
   screenMat.opacity = programMix * assembled; screen.visible = screenMat.opacity > 0.005;
   if (screen.visible) drawLLM(now);
   const sk = Math.min(1, Math.max(0.5, innerWidth / innerHeight / 1.2));   // the screen shrinks on tall screens
