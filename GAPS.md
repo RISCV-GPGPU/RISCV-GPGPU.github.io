@@ -65,3 +65,9 @@ What the landing page gets wrong, leaves out or has not been tested on, found by
   memory subsystem, the block-RAM data memory, the host interface and an off-chip DDR3 global memory are
   now in view, and the cycle shows loads, stores (one burst to DDR) and the host's writes.
   "Shared memory" is now "Data memory · BRAM".
+- The board model: parts were placed by eye and the filler components were scattered at random, so they
+  sat on top of each other and buried the power LED (its glow showed only in the floor's reflection). Every
+  part is now placed from the vendor's size drawing and a top-down photo of a V1.3B board, claims its
+  footprint, and the filler components go only where nothing else is; the prototype warns if two parts
+  overlap. Added the 25 MHz crystal, the buck regulators, the SS24 diode, the user LEDs and the
+  right-angle JTAG pins; dropped the 50 MHz oscillator, which is not on the top side.
