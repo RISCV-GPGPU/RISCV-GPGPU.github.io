@@ -434,7 +434,10 @@ const CHIP = { x: 40.7, y: 26.5 };                         // the XC7Z020 centre
 const HOLES = [[4.5, 4.5], [81.64, 4.5], [4.5, 49.5], [81.64, 49.5]];
 const world = new THREE.Group(); scene.add(world);         // level 1: the board and its surroundings, chip at origin
 const W = (mx, my, h = 0) => new THREE.Vector3(mx - CHIP.x, LIFT + BT + h, my - CHIP.y); // drawing mm to world
-const boardGroup = new THREE.Group(); world.add(boardGroup);
+// the board turned half a turn in its own plane, so the Zynq's marking reads the right way up from the front;
+// boardRig carries the hero tilt and float, boardGroup the board in drawing coordinates
+const boardRig = new THREE.Group(); world.add(boardRig);
+const boardGroup = new THREE.Group(); boardGroup.rotation.y = Math.PI; boardRig.add(boardGroup);
 let bseed = 5;
 const brnd = () => ((bseed = (bseed * 16807) % 2147483647) / 2147483647);   // the board's own stream, so it never shifts the rest of the scene
 
@@ -489,7 +492,7 @@ function fitText(g, s, str, u, v, w, h, rot, font) {
   g.translate(u * s, v * s); g.rotate(rot); g.scale((w * s) / m, 1); g.fillText(str, 0, h * s); g.restore();
 }
 
-// The XC7Z020 in its 19 x 19 mm CLG484 package; the marking reads upside down on this board
+// The XC7Z020 in its 19 x 19 mm CLG484 package; the marking reads upside down in drawing coordinates
 const chipMat = M.pkg();
 const chip = part(19, 19, 1.8, CHIP.x, CHIP.y, chipMat, ["Xilinx Zynq XC7Z020", "Two ARM Cortex-A9 cores and the FPGA fabric. Our GPU lives in here."], 0.35);
 const chipLabel = labelTop(chip, 19, 19, 1.8, (g, w) => {
@@ -1810,8 +1813,8 @@ function frame(now) {
   // the board: tilted toward you and floating in the hero, it lies down on its standoffs as you scroll
   {
     const k = 1 - smooth(0.04, 0.38, P), bob = reduced ? 0 : Math.sin(time * 0.7) * 1.2 * k;
-    boardGroup.rotation.set(layout.tilt * k, layout.yaw * k, 0, "YXZ");
-    boardGroup.position.set(0, heroLift() * k + bob, 0);
+    boardRig.rotation.set(layout.tilt * k, layout.yaw * k, 0, "YXZ");
+    boardRig.position.set(0, heroLift() * k + bob, 0);
   }
 
   // atmosphere
@@ -1968,7 +1971,7 @@ function frame(now) {
       pos.lerp(fp.clone().add(dir.multiplyScalar(Math.max(18, size * 2.6))), focusMix); look.lerp(fp, focusMix);
     }
   }
-  if (DEBUG_CAM) { boardGroup.updateMatrixWorld(); pos = boardGroup.localToWorld(V(...DEBUG_CAM.slice(0, 3))); look = boardGroup.localToWorld(V(...DEBUG_CAM.slice(3, 6))); }
+  if (DEBUG_CAM) { boardRig.updateMatrixWorld(); pos = boardGroup.localToWorld(V(...DEBUG_CAM.slice(0, 3))); look = boardGroup.localToWorld(V(...DEBUG_CAM.slice(3, 6))); }
   camera.position.copy(pos);
   camera.lookAt(look);
   // frame the subject in the space the small print leaves free
