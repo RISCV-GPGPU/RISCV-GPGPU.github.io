@@ -90,14 +90,17 @@ nav.links .soon { color: var(--ink-dim); font-size: 10px; margin-left: 6px; lett
 .kernel figcaption a:hover { text-decoration: underline; }
 .kernel figcaption code { color: #8cc8ff; }
 .kbody { display: flex; }
-.kernel pre { margin: 0; padding: 10px 14px; flex: 1; min-width: 0; max-height: 30vh; overflow: auto; font: 11.5px/1.45 var(--mono); color: #c9d1dc; }
+.kcode { flex: 1; min-width: 0; max-height: 34vh; overflow: auto; }
+.kernel pre { margin: 0; padding: 10px 14px; overflow-x: auto; font: 11.5px/1.45 var(--mono); color: #c9d1dc; }
+.kfile { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 6px 14px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font: 500 11px/1.4 var(--mono); letter-spacing: 0.04em; color: var(--ink-dim); }
+.kfile a { color: var(--ink); text-decoration: none; } .kfile a:hover { text-decoration: underline; }
 .kernel .k { color: #b18cff; } .kernel .f { color: #5fe0cf; } .kernel .m { color: #f2c88a; } .kernel .t { color: #8cc8ff; }
 .kout { width: 120px; flex: none; display: flex; border-left: 1px solid var(--line); }
 .kout i { flex: 1; } .kout i:nth-child(1) { background: #ff0000; } .kout i:nth-child(2) { background: #00ff00; } .kout i:nth-child(3) { background: #0000ff; }
 .foot { margin-top: 16px; display: flex; justify-content: space-between; gap: 10px 18px; flex-wrap: wrap; font: 11px/1.5 var(--mono); color: var(--ink-dim); letter-spacing: 0.04em; }
 .foot a { color: var(--ink-dim); text-decoration: none; margin-right: 14px; }
 .foot a:hover { color: var(--ink); }
-@media (max-width: 760px) { .kernel pre { font-size: 10.5px; max-height: 15vh; } .kout { width: 36px; } .kernel figcaption span { display: none; } .foot { justify-content: center; text-align: center; } }
+@media (max-width: 760px) { .kernel pre { font-size: 10.5px; } .kcode { max-height: 18vh; } .kfile span { display: none; } .kout { width: 36px; } .kernel figcaption span { display: none; } .foot { justify-content: center; text-align: center; } }
 
 
 ol.rail { position: fixed; right: max(22px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); z-index: 4; list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; pointer-events: none; }
@@ -237,24 +240,18 @@ ol.rail { display: none; }
     <div class="in">
       <h2 class="sr">Write a kernel. Watch it run.</h2>
       <figure class="kernel">
-        <figcaption><a href="https://github.com/RISCV-GPGPU/GPGPU/blob/main/software/programs/pixels/pixels.c" target="_blank" rel="noopener">software/programs/pixels/pixels.c</a><span>every lane runs this, each on its own <code>x</code></span></figcaption>
-        <div class="kbody"><pre><code><span class="k">void</span> main(<span class="k">void</span>)
+        <figcaption><a href="https://github.com/RISCV-GPGPU/GPGPU/blob/feature/runtime/software/programs/pixels/pixels.c" target="_blank" rel="noopener">software/programs/pixels/pixels.c</a><span>the GPU runs it, each lane on its own <code>x</code></span></figcaption>
+        <div class="kbody"><div class="kcode"><pre><code><span class="m">GPGPU_GLOBAL</span> <span class="k">void</span> <span class="f">pixels</span>(<span class="k">unsigned</span> <span class="k">int</span> *fb, <span class="k">unsigned</span> <span class="k">int</span> width)
 {
-    <span class="k">unsigned</span> <span class="k">int</span> <span class="t">tid</span> = <span class="f">gpgpu_thread_id</span>();
-    <span class="k">volatile</span> <span class="k">unsigned</span> <span class="k">int</span> *fb = (<span class="k">volatile</span> <span class="k">unsigned</span> <span class="k">int</span> *)(<span class="k">uintptr_t</span>)<span class="m">GPGPU_ARGS</span>[0];
-    <span class="k">unsigned</span> <span class="k">int</span> width = (<span class="k">unsigned</span> <span class="k">int</span>)<span class="m">GPGPU_ARGS</span>[1];
-    <span class="k">unsigned</span> <span class="k">int</span> height = (<span class="k">unsigned</span> <span class="k">int</span>)<span class="m">GPGPU_ARGS</span>[2];
-
-    <span class="k">for</span> (<span class="k">unsigned</span> <span class="k">int</span> y = 0; y &lt; height; y++) {
-        <span class="k">volatile</span> <span class="k">unsigned</span> <span class="k">int</span> *row = fb + y * width;
-
-        <span class="k">for</span> (<span class="k">unsigned</span> <span class="k">int</span> x0 = 0; x0 &lt; width; x0 += <span class="m">CORES</span>) {
-            <span class="k">unsigned</span> <span class="k">int</span> x = x0 + <span class="t">tid</span>;
-
-            row[x] = <span class="f">bar_color</span>(x, width);
-        }
+    <span class="k">volatile</span> <span class="k">unsigned</span> <span class="k">int</span> *row = fb + <span class="f">gpgpu_block_idx_y</span>() * width;
+    <span class="k">for</span> (<span class="k">unsigned</span> <span class="k">int</span> x0 = 0; x0 &lt; width; x0 += <span class="f">gpgpu_block_dim</span>()) {
+        <span class="k">unsigned</span> <span class="k">int</span> <span class="t">x</span> = x0 + <span class="f">gpgpu_thread_idx</span>();
+        row[<span class="t">x</span>] = <span class="f">bar_color</span>(<span class="t">x</span>, width);
     }
-}</code></pre><div class="kout" role="img" aria-label="What it draws: a red, a green and a blue vertical bar"><i></i><i></i><i></i></div></div>
+}</code></pre><div class="kfile"><a href="https://github.com/RISCV-GPGPU/GPGPU/blob/feature/runtime/software/programs/pixels/host.c" target="_blank" rel="noopener">host.c</a><span>the ARM launches it, one block per row</span></div><pre><code><span class="k">unsigned</span> <span class="k">int</span> *fb = <span class="f">gpgpu_framebuffer</span>(n);
+<span class="m">GPGPU_CHECK</span>(<span class="f">gpgpu_launch</span>(<span class="f">pixels</span>, <span class="f">gpgpu_dim3</span>(1, <span class="m">HEIGHT</span>), fb, <span class="m">WIDTH</span>));
+<span class="m">GPGPU_CHECK</span>(<span class="f">gpgpu_synchronize</span>());
+<span class="m">GPGPU_CHECK</span>(<span class="f">gpgpu_display</span>(n));</code></pre></div><div class="kout" role="img" aria-label="What it draws: a red, a green and a blue vertical bar"><i></i><i></i><i></i></div></div>
       </figure>
       <div class="doors">
         <a class="door" href="https://riscv-gpgpu.github.io/GPGPU/getting-started/"><span class="eyebrow">Learn</span><b>Documentation</b><span>Build it, program it, run it.</span></a>

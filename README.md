@@ -21,3 +21,9 @@ GitHub Pages serves this repository from the root of `main` (Settings > Pages > 
 `.nojekyll` stops Pages from running Jekyll over the files.
 
 Known gaps are listed in `GAPS.md`.
+
+## License
+
+The site is licensed under the [Apache License 2.0](LICENSE), like the
+[GPGPU](https://github.com/RISCV-GPGPU/GPGPU) project; keep the [NOTICE](NOTICE) file with any copy.
+three.js (MIT) and the fonts (SIL Open Font License) are loaded from public CDNs, not included here.

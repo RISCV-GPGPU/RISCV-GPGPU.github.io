@@ -20,7 +20,10 @@ What the landing page gets wrong, leaves out or has not been tested on, found by
    the N-body motion (orbits, while the default dataset is a free-fall collapse); the instruction mix in
    the GPU view (compute, load from data memory, store to DDR, in turn); the fabric comes from the
    LLM-demo build at 40 MHz, not from the 90.91 MHz design.
-6. **The footer** is generic: no team, no license.
+6. **The footer** is generic: no team, and no mention of the license (Apache-2.0, in `LICENSE`).
+7. **The kernel panel** shows `pixels.c` and the launch in `host.c` as written for the new runtime, and links
+   to them on `feature/runtime`; `main` still has the old `GPGPU_ARGS` kernel. When the runtime merges, point
+   the two links at `main`.
 
 ## Links between the three sites
 
